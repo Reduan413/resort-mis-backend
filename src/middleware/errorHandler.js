@@ -38,7 +38,7 @@ export const errorHandler = (err, req, res, next) => {
   // 4. Anything else is a bug, or the database is down
   console.error(`[api] ${req.method} ${req.originalUrl}`, err);
 
-  const databaseIsDown = /ECONNREFUSED|ServerSelection|MongoNetwork/i.test(String(err.message ?? err.name));
+  const databaseIsDown = /ECONNREFUSED|ServerSelection|MongoNetwork/i.test(`${err.name} ${err.message}`);
   if (databaseIsDown) {
     return res.status(503).json({ error: "Database unavailable. Check MONGODB_URI." });
   }
