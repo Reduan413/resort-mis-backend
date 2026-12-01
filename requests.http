@@ -1,0 +1,95 @@
+### Try the API from VS Code
+### Install the "REST Client" extension (by Huachao Mao), then click "Send Request" above any request.
+### Start the backend first:  npm run dev
+
+@api = http://localhost:4000/api
+
+### Is the server running?
+GET {{api}}/health
+
+### ---------------------------------------------------------------- Website (no login)
+
+### Everything the website shows
+GET {{api}}/content
+
+### Free rooms per room type for some dates
+GET {{api}}/availability?checkIn=2026-12-10&checkOut=2026-12-12
+
+### Find a booking (use a real booking ID and phone number)
+POST {{api}}/bookings/lookup
+Content-Type: application/json
+
+{
+  "id": "NCR-XXXXX",
+  "phone": "01700000000"
+}
+
+### Book a room as a guest (this CREATES a real booking in the database!)
+# POST {{api}}/bookings
+# Content-Type: application/json
+#
+# {
+#   "roomTypeId": "standard",
+#   "checkIn": "2026-12-10",
+#   "checkOut": "2026-12-12",
+#   "guests": 2,
+#   "guest": { "name": "Test Guest", "phone": "01700000000", "email": "test@example.com" },
+#   "payMethod": "resort"
+# }
+
+### ---------------------------------------------------------------- Login
+
+### Create an admin account ("code" is ADMIN_PASSWORD from .env). Also signs you in.
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Your Name",
+  "email": "you@example.com",
+  "password": "at-least-8-characters",
+  "code": "your-registration-code"
+}
+
+### Log in. The cookie is kept for the requests below.
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "you@example.com",
+  "password": "at-least-8-characters"
+}
+
+### Am I signed in?
+GET {{api}}/auth/me
+
+### ---------------------------------------------------------------- Admin (log in first)
+
+### Dashboard numbers
+GET {{api}}/admin/dashboard
+
+### Room calendar for the next 7 days
+GET {{api}}/admin/calendar?days=7
+
+### Upcoming bookings
+GET {{api}}/admin/bookings?view=upcoming
+
+### Search bookings by name, phone, code or room
+GET {{api}}/admin/bookings?q=rahman
+
+### Room types
+GET {{api}}/admin/rooms
+
+### Experiences
+GET {{api}}/admin/experiences
+
+### FAQs
+GET {{api}}/admin/faqs
+
+### Website texts + pricing
+GET {{api}}/admin/settings
+
+### Admin users
+GET {{api}}/admin/users
+
+### Log out
+POST {{api}}/auth/logout
