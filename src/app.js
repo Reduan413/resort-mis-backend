@@ -15,6 +15,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import { config } from "./config/env.js";
+import { prepare } from "./config/startup.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { logger } from "./middleware/logger.js";
 import { requireAdmin } from "./middleware/requireAdmin.js";
@@ -36,7 +37,8 @@ const app = express();
 
 // The Next.js website forwards /api/* requests to us. Trust its "x-forwarded-for" header,
 // so `req.ip` is the visitor's real IP (used to slow down password guessing).
-app.set("trust proxy", "loopback");
+// On Vercel every request comes through Vercel's own proxy, which sets that header itself.
+app.set("trust proxy", process.env.VERCEL ? true : "loopback");
 
 // Print every request in the terminal
 app.use(logger);
@@ -63,6 +65,13 @@ app.use(cookieParser());
 // Quick check that the server is running
 app.get("/api/health", (req, res) => {
   res.json({ ok: true });
+});
+
+// Make sure the database is connected before any route below uses it.
+// (Only does real work on the first request, see config/startup.js. Needed on Vercel.)
+app.use(async (req, res, next) => {
+  await prepare();
+  next();
 });
 
 // Website (no login)
